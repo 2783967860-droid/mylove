@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阳光下的心动</title>
+    <style>
+        :root {
+            --primary-yellow: #FFD93D; /* 暖阳光黄 */
+            --soft-white: #FFFBEB;
+            --text-color: #5F4B32; /* 深木色 */
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--primary-yellow);
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        /* 基础页面样式 */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        /* 第一页在底层 */
+        #page1 {
+            z-index: 1;
+        }
+
+        /* 第二页初始在下方，z-index 更高 */
+        #page2 {
+            transform: translateY(100%);
+            background-color: var(--soft-white);
+            flex-direction: column;
+            padding: 40px 20px;
+            box-sizing: border-box;
+            z-index: 100; /* 确保盖住气泡 */
+        }
+
+        /* 激活状态：第二页升起 */
+        body.active #page2 {
+            transform: translateY(0);
+        }
+
+        /* 气泡样式（挂载在body上） */
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 2; /* 位于第一页之上，第二页之下 */
+        }
+
+        /* 第一页卡片 */
+        .container {
+            background: white;
+            padding: 3rem 2rem;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+            text-align: center;
+            max-width: 380px;
+            width: 85%;
+        }
+
+        h1 { font-size: 1.4rem; margin-bottom: 2rem; line-height: 1.4; }
+        
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        #btn-yes { background: var(--primary-yellow); color: var(--text-color); }
+        #btn-no { background: #f0f0f0; color: #999; position: relative; }
+
+        /* 第二页短文样式 */
+        .letter-content {
+            max-width: 450px;
+            width: 90%;
+            text-align: left;
+            line-height: 2;
+            display: none; /* 初始隐藏，切换后显示 */
+        }
+
+        body.active .letter-content {
+            display: block;
+        }
+
+        .letter-content p {
+            margin-bottom: 1.8rem;
+            font-size: 1.1rem;
+            border-left: 4px solid var(--primary-yellow);
+            padding-left: 15px;
+            opacity: 0; /* 用于打字机动画 */
+            transform: translateY(10px);
+            transition: all 0.8s ease;
+        }
+
+        /* 文字浮现 */
+        .letter-content p.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @keyframes float-up {
+            from { transform: translateY(100vh) scale(0); opacity: 0.6; }
+            to { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page" id="page1">
+        <div class="container">
+            <h1>有些话，想趁着阳光正好告诉你 ☀️</h1>
+            <div class="btn-group">
+                <button id="btn-yes">好呀，你说</button>
+                <button id="btn-no">不想听</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="page" id="page2">
+        <div class="letter-content" id="letter">
+            <p>我不擅长写那种很长的诗，但我想告诉你：和你在一起时，连路边的枯树都显得有生机。</p >
+            <p>这个世界有时挺吵的，但每次想到你，我心里就莫名地安静下来。这种感觉，比奶茶加满珍珠还要治愈。</p >
+            <p>我没想过什么轰轰烈烈，我只想和你一起，在傍晚散步，在深夜聊些没营养的废话。</p >
+            <p>在未来的每一个普通日子里，都有你的影子。</p >
+            <p style="font-weight: bold; text-align: center; border: none; margin-top: 40px; font-size: 1.3rem;">
+                所以，我们在一起吧？🌼
+            </p >
+        </div>
+    </div>
+
+    <script>
+        const btnYes = document.getElementById('btn-yes');
+        const btnNo = document.getElementById('btn-no');
+        const body = document.body;
+        const paragraphs = document.querySelectorAll('.letter-content p');
+
+        // 1. 拒绝按钮的躲避逻辑
+        btnNo.addEventListener('mouseover', () => {
+            const x = Math.random() * (window.innerWidth - btnNo.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btnNo.offsetHeight);
+            btnNo.style.position = 'fixed';
+            btnNo.style.left = x + 'px';
+            btnNo.style.top = y + 'px';
+        });
+
+        // 2. 点击“好呀”切换并触发文字逐段显示
+        btnYes.addEventListener('click', () => {
+            body.classList.add('active');
+            
+            // 逐段显示文字
+            paragraphs.forEach((p, index) => {
+                setTimeout(() => {
+                    p.classList.add('show');
+                }, index * 1000 + 500); // 每隔1秒显示一段
+            });
+        });
+
+        // 3. 背景气泡生成
+        function createBubble() {
+            // 如果已经在第二页，就不生成新气泡了，保持简洁
+            if (body.classList.contains('active')) return;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 40 + 20 + 'px';
+            bubble.style.width = size;
+            bubble.style.height = size;
+            bubble.style.left = Math.random() * 100 + 'vw';
+            bubble.style.top = '100vh';
+            bubble.style.animation = `float-up ${Math.random() * 3 + 4}s linear forwards`;
+            document.body.appendChild(bubble);
+            
+            setTimeout(() => bubble.remove(), 7000);
+        }
+
+        setInterval(createBubble, 500);
+    </script>
+</body>
+</html>
